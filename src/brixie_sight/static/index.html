@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brixie Sight</title>
+
+    <style>
+        :root {
+            --background: #10141c;
+            --panel: #1a2230;
+            --panel-light: #222d3d;
+            --border: #303c4e;
+            --text: #edf2f8;
+            --muted: #9baabe;
+            --accent: #62b4ee;
+            --green: #50d69a;
+            --red: #f07878;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 4%;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 26px;
+            letter-spacing: 0.5px;
+        }
+
+        .brand p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .connection {
+            color: var(--green);
+            font-size: 13px;
+        }
+
+        main {
+            width: min(1400px, 92%);
+            margin: 32px auto;
+        }
+
+        .section-heading {
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .overview {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card-label {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .card-value {
+            font-size: 30px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .device-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .device {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .device-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .device-name {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .device-type {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .status {
+            font-size: 12px;
+            color: var(--green);
+        }
+
+        .device-details {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        .detail-label {
+            color: var(--text);
+        }
+
+        .system-panel {
+            margin-top: 36px;
+        }
+
+        .system-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .metric {
+            background: var(--panel-light);
+            border-radius: 9px;
+            padding: 16px;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .metric-value {
+            font-size: 22px;
+            margin-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px 15px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 650px) {
+            header {
+                padding: 18px 4%;
+            }
+
+            .brand h1 {
+                font-size: 22px;
+            }
+
+            .overview {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                margin-top: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <h1>Brixie Sight</h1>
+        <p>Home Lab Monitoring</p>
+    </div>
+    <div class="connection" id="connection">● Connecting...</div>
+</header>
+
+<main>
+
+    <section class="section-heading">
+        <h2>Network Overview</h2>
+        <p>Your home technology at a glance.</p>
+    </section>
+
+    <section class="overview">
+        <div class="card">
+            <div class="card-label">Registered Devices</div>
+            <div class="card-value" id="device-count">6</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Online Devices</div>
+            <div class="card-value" id="online-count">1</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Monitoring Status</div>
+            <div class="card-value" style="color:var(--green)">Active</div>
+        </div>
+    </section>
+
+    <section class="section-heading">
+        <h2>Devices</h2>
+        <p>Registered computers and network equipment.</p>
+    </section>
+
+    <section class="device-list">
+
+        <article class="device">
+            <div class="device-top">
+                <div>
+                    <div class="device-name">ChrisBigPc</div>
+                    <div class="device-type">Windows 11 · Desktop</div>
+                </div>
+                <div class="status">● Online</div>
+            </div>
+            <div class="device-details">
+                <div>GPU: <span class="detail-label">RTX 5070 Ti</span></div>
+                <div>Monitoring: <span class="detail-label">Pending</span></div>
+            </div>
+        </article>
+
+        <article class="device">
+            <div class="device-top">
+                <div>
+                    <div class="device-name">G5 Server</div>
+                    <div class="device-type">Ubuntu · Server</div>
+                </div>
+                <div class="status">● Not connected</div>
+            </div>
+            <div class="device-details">
+                <div>Role: <span class="detail-label">Storage and Services</span></div>
+                <div>Monitoring: <span class="detail-label">Pending</span></div>
+            </div>
+        </article>
+
+        <article class="device">
+            <div class="device-top">
+                <div>
+                    <div class="device-name">ThinkPad</div>
+                    <div class="device-type">Ubuntu · Laptop</div>
+                </div>
+                <div class="status">● Not connected</div>
+            </div>
+            <div class="device-details">
+                <div>Role: <span class="detail-label">Development</span></div>
+                <div>Monitoring: <span class="detail-label">Pending</span></div>
+            </div>
+        </article>
+
+        <article class="device">
+            <div class="device-top">
+                <div>
+                    <div class="device-name">Cubi</div>
+                    <div class="device-type">Ubuntu · Mini PC</div>
+                </div>
+                <div class="status">● Not connected</div>
+            </div>
+            <div class="device-details">
+                <div>Role: <span class="detail-label">Secondary Node</span></div>
+                <div>Monitoring: <span class="detail-label">Pending</span></div>
+            </div>
+        </article>
+
+        <article class="device">
+            <div class="device-top">
+                <div>
+                    <div class="device-name">Raspberry Pi</div>
+                    <div class="device-type">Linux · Network Device</div>
+                </div>
+                <div class="status">● Not connected</div>
+            </div>
+            <div class="device-details">
+                <div>Role: <span class="detail-label">Pi-hole DNS</span></div>
+                <div>Monitoring: <span class="detail-label">Pending</span></div>
+            </div>
+        </article>
+
+        <article class="device">
+            <div class="device-top">
+                <div>
+                    <div class="device-name">Debby's PC</div>
+                    <div class="device-type">Windows · Desktop</div>
+                </div>
+                <div class="status">● Not connected</div>
+            </div>
+            <div class="device-details">
+                <div>Role: <span class="detail-label">Personal Computer</span></div>
+                <div>Monitoring: <span class="detail-label">Pending</span></div>
+            </div>
+        </article>
+
+    </section>
+
+    <section class="system-panel">
+        <div class="section-heading">
+            <h2>Current Development System</h2>
+            <p>Live information collected from the WSL environment.</p>
+        </div>
+
+        <div class="system-data">
+            <div class="metric">
+                <div class="metric-label">Operating System</div>
+                <div class="metric-value" id="os">--</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-label">CPU Usage</div>
+                <div class="metric-value" id="cpu">--</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-label">Memory Usage</div>
+                <div class="metric-value" id="memory">--</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-label">Disk Usage</div>
+                <div class="metric-value" id="disk">--</div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    Brixie Sight · Home Lab Monitoring · Development Version 0.1.0
+</footer>
+
+<script>
+    async function updateSystem() {
+        const connection = document.getElementById("connection");
+
+        try {
+            const response = await fetch("/api/v1/system");
+
+            if (!response.ok) {
+                throw new Error("Monitoring API unavailable");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("os").textContent =
+                data.operating_system;
+
+            document.getElementById("cpu").textContent =
+                data.cpu_percent + "%";
+
+            document.getElementById("memory").textContent =
+                data.memory_percent + "%";
+
+            document.getElementById("disk").textContent =
+                data.disk_percent + "%";
+
+            connection.textContent = "● API Connected";
+            connection.style.color = "var(--green)";
+
+        } catch (error) {
+            connection.textContent = "● API Unavailable";
+            connection.style.color = "var(--red)";
+        }
+    }
+
+    updateSystem();
+    setInterval(updateSystem, 10000);
+</script>
+
+</body>
+</html>
