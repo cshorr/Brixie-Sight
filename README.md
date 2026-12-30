@@ -38,7 +38,7 @@ Brixie Sight is the first independent application in the larger Brixie ecosystem
 
 It must be useful as a standalone product while establishing reusable interfaces and services that may eventually integrate with Brixie Assistant.
 
-See the [Brixie parent project](https://github.com/YOUR_USERNAME/Brixie) for the overall vision and product family.
+See the [Brixie parent project](https://github.com/cshorr/Brixie) for the overall vision and product family.
 
 ## Development Goals
 
