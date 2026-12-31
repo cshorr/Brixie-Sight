@@ -1,9 +1,13 @@
-from fastapi import FastAPI
-from brixie_sight.system_info import get_system_info
-import psutil
-from fastapi.responses import FileResponse
 from pathlib import Path
+
+import psutil
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
+
 from brixie_sight.devices import DEVICES
+from brixie_sight.system_info import get_system_info
+
+latest_telemetry = {}
 
 app = FastAPI(
     title="Brixie Sight",
@@ -37,6 +41,16 @@ def system_status():
 @app.get("/api/v1/devices")
 def get_devices():
     return DEVICES
+
+@app.post("/api/v1/telemetry/{device_id}")
+def receive_telemetry(device_id: str, data: dict):
+    latest_telemetry[device_id] = data
+    return {"status": "received", "device": device_id}
+
+
+@app.get("/api/v1/telemetry")
+def get_telemetry():
+    return latest_telemetry
 
 
 @app.get("/health")

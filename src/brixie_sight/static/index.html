@@ -268,7 +268,74 @@
         </div>
     </div>
 </section>
+<section class="system-panel">
+    <div class="section-heading">
+        <h2>ChrisBigPc — Hardware Monitor</h2>
+        <p>Live Windows hardware telemetry</p>
+        <div class="system-data">
+    <div class="metric">
+        <div class="metric-label">Collector Status</div>
+        <div class="metric-value" id="collector-status">Checking...</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">Last Received</div>
+        <div class="metric-value" id="last-received">--</div>
+    </div>
+</div>
+    </div>
 
+    <h3>CPU</h3>
+    <div class="system-data">
+        <div class="metric">
+            <div class="metric-label">CPU Usage</div>
+            <div class="metric-value" id="pc-cpu">--</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">RAM Usage</div>
+            <div class="metric-value" id="pc-memory">--</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">CPU Package</div>
+            <div class="metric-value" id="cpu-package">--</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">Core Max</div>
+            <div class="metric-value" id="core-max">--</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">Core Average</div>
+            <div class="metric-value" id="core-average">--</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">P-Core Average</div>
+            <div class="metric-value" id="p-core-average">--</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">E-Core Average</div>
+            <div class="metric-value" id="e-core-average">--</div>
+        </div>
+    </div>
+
+    <h3>GPU</h3>
+    <div class="system-data">
+        <div class="metric">
+            <div class="metric-label">GPU Temperature</div>
+            <div class="metric-value" id="gpu-temp">--</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">GPU Utilization</div>
+            <div class="metric-value" id="gpu-util">--</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">VRAM Usage</div>
+            <div class="metric-value" id="gpu-memory">--</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">GPU Power</div>
+            <div class="metric-value" id="gpu-power">--</div>
+        </div>
+    </div>
+</section>
 </main>
 
 <footer>
@@ -307,7 +374,72 @@
         container.textContent = "Unable to load device inventory.";
     }
 }
+async function updateTelemetry() {
+    const status = document.getElementById("collector-status");
+    const lastReceived = document.getElementById("last-received");
 
+    try {
+        const response = await fetch("/api/v1/telemetry");
+        if (!response.ok) throw new Error("Telemetry unavailable");
+
+        const data = await response.json();
+        const pc = data["big-pc"];
+
+        if (!pc) throw new Error("Big PC not found");
+
+        const received = new Date(pc.timestamp);
+        const age = (Date.now() - received.getTime()) / 1000;
+
+        if (age <= 15) {
+            status.textContent = "Connected";
+            status.style.color = "var(--green)";
+        } else {
+            status.textContent = "Stale";
+            status.style.color = "var(--red)";
+        }
+
+        lastReceived.textContent =
+            age < 60 ? Math.max(0, Math.floor(age)) + " seconds ago"
+            : Math.floor(age / 60) + " minutes ago";
+
+        document.getElementById("pc-cpu").textContent =
+            pc.cpu_percent + "%";
+
+        document.getElementById("pc-memory").textContent =
+            pc.memory_percent + "%";
+
+        const cpu = pc.cpu_temperatures;
+
+        if (cpu) {
+            document.getElementById("cpu-package").textContent = cpu.package_c + " °C";
+            document.getElementById("core-max").textContent = cpu.core_max_c + " °C";
+            document.getElementById("core-average").textContent = cpu.core_average_c + " °C";
+            document.getElementById("p-core-average").textContent = cpu.p_core_average_c + " °C";
+            document.getElementById("e-core-average").textContent = cpu.e_core_average_c + " °C";
+        }
+
+        if (pc.gpu) {
+            document.getElementById("gpu-temp").textContent =
+                pc.gpu.temperature_c.toFixed(1) + " °C";
+
+            document.getElementById("gpu-util").textContent =
+                pc.gpu.utilization_percent + "%";
+
+            document.getElementById("gpu-memory").textContent =
+                Math.round(pc.gpu.memory_used_mb) + " / " +
+                Math.round(pc.gpu.memory_total_mb) + " MB";
+
+            document.getElementById("gpu-power").textContent =
+                pc.gpu.power_watts.toFixed(1) + " W";
+        }
+
+    } catch (error) {
+        status.textContent = "Disconnected";
+        status.style.color = "var(--red)";
+        lastReceived.textContent = "Unavailable";
+        console.error("Telemetry error:", error);
+    }
+}
     async function updateSystem() {
         const connection = document.getElementById("connection");
 
@@ -343,7 +475,10 @@
 
     updateSystem();
     loadDevices();
+    updateTelemetry();
+
     setInterval(updateSystem, 10000);
+    setInterval(updateTelemetry, 5000);
 </script>
 
 </body>
