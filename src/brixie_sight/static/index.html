@@ -220,12 +220,12 @@
     <section class="overview">
         <div class="card">
             <div class="card-label">Registered Devices</div>
-            <div class="card-value" id="device-count">6</div>
+            <div class="card-value" id="device-count">8</div>
         </div>
 
         <div class="card">
             <div class="card-label">Online Devices</div>
-            <div class="card-value" id="online-count">1</div>
+            <div class="card-value" id="online-count">--</div>
         </div>
 
         <div class="card">
@@ -239,122 +239,35 @@
         <p>Registered computers and network equipment.</p>
     </section>
 
-    <section class="device-list">
+  <section class="device-list" id="device-list">
+    <p>Loading devices...</p>
+</section>
 
-        <article class="device">
-            <div class="device-top">
-                <div>
-                    <div class="device-name">ChrisBigPc</div>
-                    <div class="device-type">Windows 11 · Desktop</div>
-                </div>
-                <div class="status">● Online</div>
-            </div>
-            <div class="device-details">
-                <div>GPU: <span class="detail-label">RTX 5070 Ti</span></div>
-                <div>Monitoring: <span class="detail-label">Pending</span></div>
-            </div>
-        </article>
+<section class="system-panel">
+    <div class="section-heading">
+        <h2>Current Development System</h2>
+        <p>Live information from the WSL environment.</p>
+    </div>
 
-        <article class="device">
-            <div class="device-top">
-                <div>
-                    <div class="device-name">G5 Server</div>
-                    <div class="device-type">Ubuntu · Server</div>
-                </div>
-                <div class="status">● Not connected</div>
-            </div>
-            <div class="device-details">
-                <div>Role: <span class="detail-label">Storage and Services</span></div>
-                <div>Monitoring: <span class="detail-label">Pending</span></div>
-            </div>
-        </article>
-
-        <article class="device">
-            <div class="device-top">
-                <div>
-                    <div class="device-name">ThinkPad</div>
-                    <div class="device-type">Ubuntu · Laptop</div>
-                </div>
-                <div class="status">● Not connected</div>
-            </div>
-            <div class="device-details">
-                <div>Role: <span class="detail-label">Development</span></div>
-                <div>Monitoring: <span class="detail-label">Pending</span></div>
-            </div>
-        </article>
-
-        <article class="device">
-            <div class="device-top">
-                <div>
-                    <div class="device-name">Cubi</div>
-                    <div class="device-type">Ubuntu · Mini PC</div>
-                </div>
-                <div class="status">● Not connected</div>
-            </div>
-            <div class="device-details">
-                <div>Role: <span class="detail-label">Secondary Node</span></div>
-                <div>Monitoring: <span class="detail-label">Pending</span></div>
-            </div>
-        </article>
-
-        <article class="device">
-            <div class="device-top">
-                <div>
-                    <div class="device-name">Raspberry Pi</div>
-                    <div class="device-type">Linux · Network Device</div>
-                </div>
-                <div class="status">● Not connected</div>
-            </div>
-            <div class="device-details">
-                <div>Role: <span class="detail-label">Pi-hole DNS</span></div>
-                <div>Monitoring: <span class="detail-label">Pending</span></div>
-            </div>
-        </article>
-
-        <article class="device">
-            <div class="device-top">
-                <div>
-                    <div class="device-name">Debby's PC</div>
-                    <div class="device-type">Windows · Desktop</div>
-                </div>
-                <div class="status">● Not connected</div>
-            </div>
-            <div class="device-details">
-                <div>Role: <span class="detail-label">Personal Computer</span></div>
-                <div>Monitoring: <span class="detail-label">Pending</span></div>
-            </div>
-        </article>
-
-    </section>
-
-    <section class="system-panel">
-        <div class="section-heading">
-            <h2>Current Development System</h2>
-            <p>Live information collected from the WSL environment.</p>
+    <div class="system-data">
+        <div class="metric">
+            <div class="metric-label">Operating System</div>
+            <div class="metric-value" id="os">--</div>
         </div>
-
-        <div class="system-data">
-            <div class="metric">
-                <div class="metric-label">Operating System</div>
-                <div class="metric-value" id="os">--</div>
-            </div>
-
-            <div class="metric">
-                <div class="metric-label">CPU Usage</div>
-                <div class="metric-value" id="cpu">--</div>
-            </div>
-
-            <div class="metric">
-                <div class="metric-label">Memory Usage</div>
-                <div class="metric-value" id="memory">--</div>
-            </div>
-
-            <div class="metric">
-                <div class="metric-label">Disk Usage</div>
-                <div class="metric-value" id="disk">--</div>
-            </div>
+        <div class="metric">
+            <div class="metric-label">CPU Usage</div>
+            <div class="metric-value" id="cpu">--</div>
         </div>
-    </section>
+        <div class="metric">
+            <div class="metric-label">Memory Usage</div>
+            <div class="metric-value" id="memory">--</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">Disk Usage</div>
+            <div class="metric-value" id="disk">--</div>
+        </div>
+    </div>
+</section>
 
 </main>
 
@@ -363,6 +276,38 @@
 </footer>
 
 <script>
+    async function loadDevices() {
+    const container = document.getElementById("device-list");
+
+    try {
+        const response = await fetch("/api/v1/devices");
+        if (!response.ok) throw new Error("Device API unavailable");
+
+        const devices = await response.json();
+
+        document.getElementById("device-count").textContent = devices.length;
+
+        container.innerHTML = devices.map(device => `
+            <article class="device">
+                <div class="device-top">
+                    <div>
+                        <div class="device-name">${device.name}</div>
+                        <div class="device-type">${device.os} · ${device.type}</div>
+                    </div>
+                    <div class="status">Registered</div>
+                </div>
+                <div class="device-details">
+                    <div>Owner: <span class="detail-label">${device.owner}</span></div>
+                    <div>Monitoring: <span class="detail-label">${device.monitoring_profile}</span></div>
+                </div>
+            </article>
+        `).join("");
+
+    } catch (error) {
+        container.textContent = "Unable to load device inventory.";
+    }
+}
+
     async function updateSystem() {
         const connection = document.getElementById("connection");
 
@@ -397,6 +342,7 @@
     }
 
     updateSystem();
+    loadDevices();
     setInterval(updateSystem, 10000);
 </script>
 

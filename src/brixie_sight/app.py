@@ -3,6 +3,7 @@ from brixie_sight.system_info import get_system_info
 import psutil
 from fastapi.responses import FileResponse
 from pathlib import Path
+from brixie_sight.devices import DEVICES
 
 app = FastAPI(
     title="Brixie Sight",
@@ -32,6 +33,10 @@ def system_status():
     info["disk_percent"] = psutil.disk_usage("/").percent
 
     return info
+
+@app.get("/api/v1/devices")
+def get_devices():
+    return DEVICES
 
 
 @app.get("/health")
